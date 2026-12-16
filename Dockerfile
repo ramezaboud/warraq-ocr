@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM python:3.13-slim-bookworm
+FROM python:3.15-slim-bookworm
 
 # Tesseract (English + Arabic + orientation detection). The Python wheels bring every other library with them.
 RUN apt-get update && apt-get install -y --no-install-recommends \
