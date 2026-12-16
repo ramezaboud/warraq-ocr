@@ -1,4 +1,4 @@
-fastapi>=0.115,<1
+fastapi>=0.162.5,<1
 uvicorn[standard]>=0.30,<1
 python-multipart>=0.0.9
 pypdfium2>=4.30,<6        # BSD/Apache - render pages, text layer, words
