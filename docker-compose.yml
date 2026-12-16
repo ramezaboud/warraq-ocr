@@ -1,0 +1,9 @@
+services:
+  ocr:
+    build: .
+    environment:
+      OCR_API_KEY: ${OCR_API_KEY:?set OCR_API_KEY in .env}
+      OCR_MAX_FILE_MB: "25"
+    ports:
+      - "8000:8000"
+    restart: unless-stopped

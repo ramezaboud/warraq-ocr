@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            pyproject.toml
+      - name: Install Tesseract (English, Arabic, orientation data)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ara tesseract-ocr-osd
+      - name: Install the package with test tools
+        run: |
+          pip install -e ".[dev]"
+          pip uninstall -y opencv-python
+          pip install --force-reinstall --no-deps "opencv-python-headless>=4.9"
+      - name: Lint (unused or missing names, syntax errors)
+        run: ruff check .
+      - name: Tests with coverage
+        run: pytest --cov=warraq --cov-report=term-missing
+
+  docker:
+    name: docker image builds and answers
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t warraq-ocr:ci .
+      - name: Start it
+        run: docker run -d --name ocr -e OCR_API_KEY=ci-key -p 8000:8000 warraq-ocr:ci
+      - name: Wait until healthy
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8000/health && exit 0
+            sleep 2
+          done
+          docker logs ocr
+          exit 1
+      - name: Rejects a request without the API key
+        run: test "$(curl -s -o /dev/null -w '%{http_code}' -F file=@tests/fixtures/invoice_table.jpg http://localhost:8000/ocr)" = "401"
+      - name: Reads a sample invoice
+        run: |
+          curl -fsS -H "X-API-Key: ci-key" -F file=@tests/fixtures/invoice_table.jpg -F language=en http://localhost:8000/ocr > out.json
+          python3 - <<'PY'
+          import json
+          r = json.load(open("out.json"))
+          assert r["OCRExitCode"] in (1, 2) and not r["IsErroredOnProcessing"], r
+          text = r["ParsedResults"][0]["ParsedText"]
+          assert "INVOICE" in text.upper() and len(text) > 100, text
+          print(text[:300])
+          PY
+      - name: Container log (on failure)
+        if: failure()
+        run: docker logs ocr

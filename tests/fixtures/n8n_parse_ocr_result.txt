@@ -1,0 +1,54 @@
+# Body of the n8n "Code" node (Python) that turns an OCR.space-style response into the record the workflow stores.
+# The contract tests execute it against this service so the n8n integration keeps working.
+
+def to_int(value):
+    try:
+        return int(float(value))
+    except (TypeError, ValueError):
+        return 0
+
+results = []
+
+for item in _items:
+    ocr = item.get("json") or {}
+
+    # OCR.space returns one ParsedResults entry per page: keep ALL pages
+    pages = ocr.get("ParsedResults") or []
+    page_texts = []
+    for number, page in enumerate(pages, start=1):
+        text = ((page or {}).get("ParsedText") or "").strip()
+        if text:
+            page_texts.append("--- Page " + str(number) + " ---\n" + text)
+    extracted_text = "\n\n".join(page_texts)
+    has_text = bool(extracted_text.strip())
+
+    exit_code = ocr.get("OCRExitCode")
+    errored = ocr.get("IsErroredOnProcessing")
+
+    if exit_code == 1 and errored is False and has_text:
+        status = "completed"
+    elif exit_code == 2 and has_text:
+        status = "partial"
+    else:
+        status = "failed"
+
+    error_message = ocr.get("ErrorMessage")
+    if isinstance(error_message, list):
+        error_message = "; ".join(str(e) for e in error_message)
+    if not error_message:
+        http_error = ocr.get("error")
+        if isinstance(http_error, dict):
+            error_message = http_error.get("message")
+        elif http_error:
+            error_message = str(http_error)
+
+    results.append({
+        "json": {
+            "ocr_status": status,
+            "extracted_text": extracted_text,
+            "processing_time_ms": to_int(ocr.get("ProcessingTimeInMilliseconds")),
+            "ocr_error": str(error_message) if error_message else ""
+        }
+    })
+
+return results

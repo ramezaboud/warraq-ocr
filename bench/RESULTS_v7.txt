@@ -1,0 +1,21 @@
+engine    variant                      CER%  keytok%  words%  s/page
+auto      clean_300                    0.00      100     100    6.14
+auto      dpi_150                      0.00      100     100    2.18
+auto      dpi_200                      0.00      100     100    2.81
+auto      hard_combo                   4.01       75       1   16.69
+auto      hard_heavy_noise             0.00      100     100    3.44
+auto      hard_perspective             0.00      100     100    3.10
+auto      hard_shadow                  0.00      100     100    3.08
+auto      hard_small_text              0.00      100     100    2.49
+auto      hard_stamp_lines            49.02       62      61   31.43
+auto      jpeg_q25                     0.00      100     100    6.21
+auto      lowres_100dpi                0.00      100     100    2.30
+auto      lowres_72dpi                 0.12      100      99    2.32
+auto      noise_blur                   0.00      100     100    7.72
+auto      rot_-4deg                    0.00      100     100    8.12
+auto      rot_180                      0.00      100     100    6.30
+auto      rot_5deg                     0.00      100     100    8.80
+auto      rot_90                       0.00      100     100    6.02
+auto      scan_combo                   0.00      100     100    8.51
+auto      digital_pdf(embedded)        0.00      100     100    0.03
+# after splitting ocr_engine.py into modules: same accuracy as v6
