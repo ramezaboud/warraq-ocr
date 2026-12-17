@@ -10,7 +10,6 @@ updates:
     ignore:
       # Pinned on purpose: newer rapidocr releases change the model/API layout.
       - dependency-name: rapidocr_onnxruntime
-        update-types: ["version-update:semver-minor", "version-update:semver-major"]
 
   - package-ecosystem: docker
     directory: /
