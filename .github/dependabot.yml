@@ -3,9 +3,24 @@ updates:
   - package-ecosystem: pip
     directory: /
     schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+    groups:
+      python-deps:
+        patterns: ["*"]
+    ignore:
+      # Pinned on purpose: newer rapidocr releases change the model/API layout.
+      - dependency-name: rapidocr_onnxruntime
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+
   - package-ecosystem: docker
     directory: /
     schedule: { interval: weekly }
+    ignore:
+      # Python minor/major bumps must be tested by hand: onnxruntime and
+      # other wheels usually lag behind new Python releases.
+      - dependency-name: python
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
